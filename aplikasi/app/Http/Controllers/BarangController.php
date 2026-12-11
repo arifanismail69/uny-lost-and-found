@@ -29,8 +29,14 @@ class BarangController extends Controller
         ]);
 
         $hasil = Report::publik()->with('claims')
-            ->when($filter['q'] ?? null, fn ($q, $kata) => $q->where(fn ($w) => $w
-                ->where('nama', 'like', "%{$kata}%")->orWhere('ciri', 'like', "%{$kata}%")->orWhere('kategori', 'like', "%{$kata}%")))
+            ->when($filter['q'] ?? null, function ($q, $kata) {
+                $pola = '%' . mb_strtolower($kata) . '%';
+
+                return $q->where(fn ($w) => $w
+                    ->whereRaw('LOWER(nama) LIKE ?', [$pola])
+                    ->orWhereRaw('LOWER(ciri) LIKE ?', [$pola])
+                    ->orWhereRaw('LOWER(kategori) LIKE ?', [$pola]));
+            })
             ->when($filter['kategori'] ?? null, fn ($q, $v) => $q->where('kategori', $v))
             ->when($filter['lokasi'] ?? null, fn ($q, $v) => $q->where('lokasi', $v))
             ->when($filter['sejak'] ?? null, fn ($q, $v) => $q->whereDate('tanggal', '>=', $v))
