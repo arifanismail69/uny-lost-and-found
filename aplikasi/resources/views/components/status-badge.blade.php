@@ -3,7 +3,7 @@
 @php
     $variant = match ($status) {
         'Terverifikasi', 'Disetujui', 'Dikembalikan', 'Dapat diklaim' => 'success',
-        'Menunggu', 'Menunggu verifikasi' => 'warning',
+        'Menunggu', 'Menunggu verifikasi', 'Dicari' => 'warning',
         'Ditolak' => 'danger',
         default => 'neutral',
     };

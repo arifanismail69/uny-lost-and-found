@@ -13,6 +13,7 @@ class BarangController extends Controller
     {
         return view('pages.beranda', [
             'terbaru' => Report::publik()->with('claims')->latest('tanggal')->take(4)->get(),
+            'hilangTerbaru' => Report::hilangPublik()->latest('tanggal')->take(4)->get(),
             'kategori' => Report::KATEGORI,
             'lokasi' => Report::LOKASI,
         ]);
@@ -22,13 +23,17 @@ class BarangController extends Controller
     public function cari(Request $request)
     {
         $filter = $request->validate([
+            'jenis' => ['nullable', 'in:' . implode(',', Report::JENIS)],
             'q' => ['nullable', 'string', 'max:100'],
             'kategori' => ['nullable', 'in:' . implode(',', Report::KATEGORI)],
             'lokasi' => ['nullable', 'in:' . implode(',', Report::LOKASI)],
             'sejak' => ['nullable', 'date'],
         ]);
 
-        $hasil = Report::publik()->with('claims')
+        $jenis = $filter['jenis'] ?? 'Temuan';
+        unset($filter['jenis']);
+
+        $hasil = Report::tampilPublik($jenis)->with('claims')
             ->when($filter['q'] ?? null, function ($q, $kata) {
                 $pola = '%' . mb_strtolower($kata) . '%';
 
@@ -46,13 +51,17 @@ class BarangController extends Controller
             ->sortBy(fn (Report $r) => $r->sudahDiklaim() ? 1 : 0)
             ->values();
 
-        return view('pages.hasil', ['hasil' => $hasil, 'filter' => array_filter($filter)]);
+        return view('pages.hasil', [
+            'hasil' => $hasil,
+            'filter' => array_filter($filter),
+            'jenis' => $jenis,
+        ]);
     }
 
     /** H-04 Detail Barang berdasarkan ID + panel klaim (AC-04.4, AC-05.3) */
     public function show(Report $report)
     {
-        abort_unless($report->isPublik(), 404);
+        abort_unless($report->isTampilPublik(), 404);
 
         return view('pages.detail', [
             'barang' => $report,

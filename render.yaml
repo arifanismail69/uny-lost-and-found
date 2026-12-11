@@ -1,0 +1,41 @@
+databases:
+  - name: uny-lost-and-found-db
+    databaseName: uny_lost_and_found
+    user: uny_user
+    plan: free
+
+services:
+  - type: web
+    name: uny-lost-and-found
+    runtime: docker
+    plan: free
+    dockerfilePath: ./aplikasi/Dockerfile
+    dockerContext: ./aplikasi
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: "UNY Lost and Found"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_LOCALE
+        value: id
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: uny-lost-and-found-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: SEED_ON_BOOT
+        value: "true"

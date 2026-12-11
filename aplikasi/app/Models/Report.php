@@ -49,15 +49,36 @@ class Report extends Model
         return Attribute::get(fn () => 'LP-' . str_pad((string) $this->id, 3, '0', STR_PAD_LEFT));
     }
 
-    /** Barang yang boleh tampil di pencarian publik (AC-04.3, AC-04.5). */
+    /** Barang temuan terverifikasi yang dapat diklaim di pencarian publik (AC-04.3, AC-04.5). */
     public function scopePublik(Builder $query): Builder
     {
-        return $query->where('jenis', 'Temuan')->where('status', 'Terverifikasi');
+        return $query->tampilPublik('Temuan');
+    }
+
+    /** Laporan kehilangan terverifikasi yang tampil agar civitas dapat ikut membantu menemukan. */
+    public function scopeHilangPublik(Builder $query): Builder
+    {
+        return $query->tampilPublik('Hilang');
+    }
+
+    public function scopeTampilPublik(Builder $query, string $jenis = 'Temuan'): Builder
+    {
+        return $query->where('jenis', $jenis)->where('status', 'Terverifikasi');
     }
 
     public function isPublik(): bool
     {
         return $this->jenis === 'Temuan' && $this->status === 'Terverifikasi';
+    }
+
+    public function isTampilPublik(): bool
+    {
+        return in_array($this->jenis, self::JENIS, true) && $this->status === 'Terverifikasi';
+    }
+
+    public function isHilang(): bool
+    {
+        return $this->jenis === 'Hilang';
     }
 
     /** Aturan bisnis: satu barang hanya boleh punya satu klaim yang disetujui (AC-09.2). */

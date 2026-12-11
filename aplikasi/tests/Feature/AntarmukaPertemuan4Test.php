@@ -70,4 +70,17 @@ class AntarmukaPertemuan4Test extends TestCase
             ->get('/barang/' . $this->barang('Dompet hitam polos')->id)
             ->assertSee('Barang sudah diklaim')->assertDontSee('Kirim Klaim');
     }
+
+    public function test_barang_hilang_terverifikasi_tampil_dan_tidak_dapat_diklaim(): void
+    {
+        $tasHilang = Report::where('nama', 'Tas ransel biru')->where('jenis', 'Hilang')->firstOrFail();
+
+        $this->get('/')->assertSee('Barang hilang yang sedang dicari')->assertSee('Tas ransel biru');
+        $this->get('/cari?jenis=Hilang')->assertOk()->assertSee('Tas ransel biru')->assertDontSee('Dompet kulit hitam');
+        $this->get("/barang/{$tasHilang->id}")->assertOk()->assertSee('Menemukan barang ini?')->assertDontSee('Kirim Klaim');
+
+        $this->actingAs($this->akun('dina@lostfound.test'))
+            ->post("/barang/{$tasHilang->id}/klaim", ['bukti' => 'Mencoba klaim laporan kehilangan'])
+            ->assertNotFound();
+    }
 }

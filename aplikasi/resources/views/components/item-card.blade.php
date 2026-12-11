@@ -1,10 +1,14 @@
-{{-- ItemCard: kartu barang temuan dari database. State: normal (hover terangkat), sudah diklaim (redup, tombol nonaktif), terpilih. --}}
+{{-- ItemCard: kartu barang temuan atau kehilangan dari database. --}}
 @props(['item', 'selected' => false])
-@php $claimed = $item->sudahDiklaim(); @endphp
+@php
+    $hilang = $item->isHilang();
+    $claimed = ! $hilang && $item->sudahDiklaim();
+    $badgeStatus = $hilang ? 'Dicari' : ($claimed ? 'Sudah diklaim' : 'Dapat diklaim');
+@endphp
 <article @class(['card', 'item-card', 'item-card--claimed' => $claimed, 'item-card--selected' => $selected])>
     <x-item-photo :kategori="$item->kategori" />
     <div class="item-card__body">
-        <div><x-status-badge :status="$claimed ? 'Sudah diklaim' : 'Dapat diklaim'" /></div>
+        <div><x-status-badge :status="$badgeStatus" /></div>
         <h3 class="item-card__title">{{ $item->nama }}</h3>
         <p class="item-card__meta">
             <span><x-icon name="pin" :size="15" />{{ $item->lokasi }}</span>

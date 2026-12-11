@@ -50,6 +50,20 @@
         </div>
     </section>
 
+    @if ($hilangTerbaru->isNotEmpty())
+        <section class="section">
+            <div class="section-head">
+                <h2>Barang hilang yang sedang dicari</h2>
+                <a href="{{ route('barang.cari', ['jenis' => 'Hilang']) }}">Lihat semua barang hilang <x-icon name="arrow-right" :size="16" /></a>
+            </div>
+            <div class="grid grid--4">
+                @foreach ($hilangTerbaru as $item)
+                    <x-item-card :item="$item" />
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     <section class="section" aria-labelledby="cara-kerja">
         <div class="section-head"><h2 id="cara-kerja">Cara barang kembali ke pemiliknya</h2></div>
         <ol class="steps">
