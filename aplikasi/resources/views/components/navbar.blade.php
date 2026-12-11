@@ -26,6 +26,7 @@
 <header class="site-header">
     <div class="container">
         <a class="brand" href="{{ $admin ? route('dashboard') : route('beranda') }}">
+            <img class="brand__logo" src="{{ asset('images/logo-uny.png') }}" alt="Logo UNY" width="36" height="36">
             <span class="brand__mark"><x-icon name="search" :size="18" /></span>
             <span>UNY Lost and Found<span class="brand__sub">{{ $admin ? 'Panel Petugas' : 'Universitas Negeri Yogyakarta' }}</span></span>
         </a>
